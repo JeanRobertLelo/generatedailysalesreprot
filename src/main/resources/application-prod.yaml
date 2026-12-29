@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${SALE_DB_URL}
+    username: ${SALE_DB_USER}
+    password: ${SALE_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  jpa:
+    show-sql: false
+
+sales:
+  report:
+    directory: ${SALES_REPORT_DIRECTORY:/var/lib/dailysalesreport/reports}
+    cron: "${SALES_REPORT_CRON:0 5 0 * * *}"
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    root: INFO
+    fr.cwl.dailysalesreport: INFO
+    org.springframework.batch: INFO

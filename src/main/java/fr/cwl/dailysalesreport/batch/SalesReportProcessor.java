@@ -1,5 +1,11 @@
 package fr.cwl.dailysalesreport.batch;
 
+import fr.cwl.dailysalesreport.domain.Sale;
+import fr.cwl.dailysalesreport.dto.SaleReportDTO;
+import java.util.Locale;
+import org.springframework.batch.infrastructure.item.ItemProcessor;
+import org.springframework.stereotype.Component;
+
 @Component
 public class SalesReportProcessor implements ItemProcessor<Sale, SaleReportDTO> {
 

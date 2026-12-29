@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${SALE_DB_URL:jdbc:postgresql://localhost:5432/dailysalesdb?reWriteBatchedInserts=true}
+    username: ${SALE_DB_USER:dailysalesreport}
+    password: ${SALE_DB_PASSWORD:dailysalesreport}
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+sales:
+  report:
+    directory: ./reports
+    cron: "0 5 0 * * *"
+
+logging:
+  level:
+    fr.cwl.dailysalesreport: DEBUG
+    org.springframework.batch: DEBUG

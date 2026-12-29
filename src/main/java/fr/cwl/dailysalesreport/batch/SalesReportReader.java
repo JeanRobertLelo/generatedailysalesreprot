@@ -1,39 +1,36 @@
 package fr.cwl.dailysalesreport.batch;
 
+import fr.cwl.dailysalesreport.domain.Sale;
+import jakarta.persistence.EntityManagerFactory;
+import java.time.LocalDate;
+import java.util.Map;
+import org.springframework.batch.core.configuration.annotation.StepScope;
+import org.springframework.batch.infrastructure.item.database.JpaPagingItemReader;
+import org.springframework.batch.infrastructure.item.database.builder.JpaPagingItemReaderBuilder;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
 @Configuration
 public class SalesReportReader {
-
   @Bean
   @StepScope
-  public JdbcCursorItemReader<Sale> salesReader(
-      DataSource dataSource, @Value("#{jobParameters['reportDate']}") String reportDate) {
+  public JpaPagingItemReader<Sale> salesReader(
+      EntityManagerFactory entityManagerFactory,
+      @Value("#{jobParameters['reportDate']}") String reportDate) {
 
-    return new JdbcCursorItemReaderBuilder<Sale>()
+    return new JpaPagingItemReaderBuilder<Sale>()
         .name("salesReader")
-        .dataSource(dataSource)
-        .sql(
+        .entityManagerFactory(entityManagerFactory)
+        .queryString(
             """
-            SELECT
-                id,
-                product_name,
-                amount,
-                sale_date,
-                customer_name,
-                region
-            FROM sales
-            WHERE sale_date = ?
-            ORDER BY id
+            select s from Sale s
+            where s.saleDate = :reportDate
+            order by s.id asc
             """)
-        .preparedStatementSetter(ps -> ps.setObject(1, LocalDate.parse(reportDate)))
-        .rowMapper((rs, rowNum) ->
-            new Sale(
-                rs.getInt("id"),
-                rs.getString("product_name"),
-                rs.getDouble("amount"),
-                rs.getObject("sale_date", LocalDate.class),
-                rs.getString("customer_name"),
-                rs.getString("region")))
-        .fetchSize(100)
+        .parameterValues(Map.of("reportDate", LocalDate.parse(reportDate)))
+        .pageSize(100)
+        .saveState(true)
         .build();
   }
 }
